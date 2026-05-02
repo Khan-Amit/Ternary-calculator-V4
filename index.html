@@ -3,51 +3,159 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Just Land AI – Domain Dashboard</title>
+    <title>Ternary Bridge V4 • Analogue → Quanta</title>
     <style>
         * {
             box-sizing: border-box;
-            font-family: system-ui, -apple-system, 'Segoe UI', monospace;
+            user-select: none;
         }
         body {
+            background: #0a0f1e;
+            font-family: 'Segoe UI', 'Monaco', monospace;
             margin: 0;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
             min-height: 100vh;
-            transition: background 0.3s ease;
-            background: #0b1120;
         }
-        /* container */
-        .app {
+        .container {
             max-width: 600px;
-            margin: 0 auto;
-            padding: 20px 16px 40px;
-        }
-        /* domain card */
-        .card {
-            background: rgba(10, 15, 30, 0.85);
-            backdrop-filter: blur(8px);
+            width: 100%;
+            background: #111827cc;
+            backdrop-filter: blur(4px);
             border-radius: 48px;
             padding: 20px;
+            border: 1px solid #2d3a5e;
             box-shadow: 0 20px 35px rgba(0,0,0,0.5);
-            transition: all 0.2s;
-            border: 1px solid rgba(255,255,255,0.1);
         }
-        /* domain header */
-        .domain-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            flex-wrap: wrap;
+        h1 {
+            font-size: 1.6rem;
+            margin: 0 0 4px;
+            text-align: center;
+            background: linear-gradient(135deg, #fff, #7aa2f7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .sub {
+            text-align: center;
+            color: #7e8cae;
+            font-size: 0.7rem;
             margin-bottom: 20px;
         }
-        select {
-            background: #1e2a3a;
-            color: white;
-            border: none;
-            padding: 12px 20px;
+        /* analogue waveform canvas */
+        .waveform {
+            background: #010a1a;
+            border-radius: 32px;
+            padding: 12px;
+            margin-bottom: 20px;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            background: #00000044;
+            border-radius: 24px;
+            margin-bottom: 8px;
+        }
+        .wave-label {
+            font-size: 0.7rem;
+            color: #88aaff;
+            text-align: center;
+        }
+        /* sliders and controls */
+        .slider-group {
+            margin: 20px 0;
+        }
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            color: #ccddf8;
+            font-size: 0.8rem;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            background: #2a3555;
+            border-radius: 10px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            width: 22px;
+            height: 22px;
+            background: #ffaa44;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        .threshold-panel {
+            background: #0a0f1a;
+            border-radius: 28px;
+            padding: 16px;
+            margin: 20px 0;
+        }
+        .threshold-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 12px;
+        }
+        .threshold-row label {
+            font-size: 0.75rem;
+            width: 100px;
+        }
+        .threshold-row input {
+            flex: 1;
+            background: #010a1a;
+            border: 1px solid #2f4172;
+            color: #ffdd99;
             border-radius: 40px;
-            font-size: 1rem;
+            padding: 6px 12px;
+            text-align: center;
+        }
+        .result {
+            background: #00000055;
+            border-radius: 32px;
+            padding: 16px;
+            text-align: center;
+            margin: 16px 0;
+        }
+        .ternary {
+            font-size: 3.5rem;
             font-weight: bold;
-            width: 60%;
+            letter-spacing: 8px;
+        }
+        .state0 { color: #2ecc71; text-shadow: 0 0 6px #2ecc71; }
+        .stateT { color: #f1c40f; text-shadow: 0 0 6px #f1c40f; }
+        .state1 { color: #e67e22; text-shadow: 0 0 6px #e67e22; }
+        .philosophy {
+            font-size: 0.7rem;
+            background: #00000066;
+            border-radius: 24px;
+            padding: 10px;
+            margin-top: 16px;
+            color: #bbccff;
+            text-align: center;
+        }
+        .tile-sign {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            background: #1e2a3e;
+            border-radius: 60px;
+            padding: 8px 16px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .tile-icon {
+            font-size: 1.5rem;
+        }
+        .tile-text {
+            font-weight: bold;
+            color: #ffcc88;
         }
         button {
             background: #3b5f9e;
@@ -55,310 +163,227 @@
             padding: 8px 16px;
             border-radius: 30px;
             color: white;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        button:active { transform: scale(0.97); }
-        .field-group {
-            margin-bottom: 20px;
-        }
-        label {
-            display: block;
-            font-size: 0.8rem;
-            color: #aac9ff;
-            margin-bottom: 6px;
-        }
-        input, textarea, select {
+            margin-top: 8px;
             width: 100%;
-            background: #010a1a;
-            border: 1px solid #2f4172;
-            color: #ffdd99;
-            border-radius: 24px;
-            padding: 12px 16px;
-            font-size: 0.9rem;
-            font-family: monospace;
         }
-        textarea { min-height: 80px; }
-        .save-status {
-            text-align: center;
-            margin-top: 16px;
-            font-size: 0.7rem;
-            color: #88aaff;
-        }
-        .ternary-mini {
-            margin-top: 20px;
-            background: #00000044;
-            border-radius: 28px;
-            padding: 12px;
-            text-align: center;
-            font-size: 0.75rem;
-        }
-        /* Domain-specific backgrounds (card background changes) */
-        .domain-vtol { background: linear-gradient(145deg, #0a2a3a, #041a2a); border-left: 5px solid #1e88e5; }
-        .domain-ai { background: linear-gradient(145deg, #2a1a3a, #1a0a2a); border-left: 5px solid #ab47bc; }
-        .domain-economy { background: linear-gradient(145deg, #1a3a2a, #0a2a1a); border-left: 5px solid #66bb6a; }
-        .domain-relationship { background: linear-gradient(145deg, #3a1a2a, #2a0a1a); border-left: 5px solid #ec407a; }
-        .domain-composition { background: linear-gradient(145deg, #3a2a1a, #2a1a0a); border-left: 5px solid #ffa726; }
     </style>
 </head>
 <body>
-<div class="app">
-    <div class="card" id="card">
-        <div class="domain-header">
-            <select id="domainSelect">
-                <option value="vtol">🚁 VTOL / AI Factors</option>
-                <option value="ai">🤖 General AI Factors</option>
-                <option value="economy">📊 Economy & News Brief</option>
-                <option value="relationship">💕 Relationship Dynamics</option>
-                <option value="composition">☀️ Solar Panel Composition</option>
-            </select>
-            <button id="saveBtn">💾 Save Domain Data</button>
+<div class="container">
+    <h1>⨀ TERNARY BRIDGE V4</h1>
+    <div class="sub">analogue continuum → quantised slices (0 • T • 1)</div>
+
+    <div class="tile-sign" id="tileSign">
+        <span class="tile-icon">🌊</span>
+        <span class="tile-text" id="domainName">RESONANCE FIELD</span>
+    </div>
+
+    <!-- Analogue waveform visualisation -->
+    <div class="waveform">
+        <canvas id="waveCanvas" width="500" height="120" style="width:100%; height:auto; max-width:500px; aspect-ratio:500/120"></canvas>
+        <div class="wave-label">continuous analogue stream (resonance)</div>
+    </div>
+
+    <!-- Slicing control: the gap (T‑zone) -->
+    <div class="slider-group">
+        <div class="slider-label">
+            <span>◀ T‑zone gap width (how much becomes transition)</span>
+            <span id="gapValue">40%</span>
         </div>
-        <div id="dynamicFields"></div>
-        <div class="save-status" id="saveStatus">Ready</div>
-        <div class="ternary-mini">
-            ⚛️ Ternary Engine active • continuous logic • bias = T‑zone
+        <input type="range" id="gapSlider" min="0" max="80" step="1" value="40">
+    </div>
+
+    <div class="threshold-panel">
+        <div class="threshold-row">
+            <label>⬅ 0 → T threshold</label>
+            <input type="number" id="lowTh" step="1" min="0" max="100" value="30" readonly style="background:#1a2540;">
+        </div>
+        <div class="threshold-row">
+            <label>T → 1 threshold ➔</label>
+            <input type="number" id="highTh" step="1" min="0" max="100" value="70" readonly style="background:#1a2540;">
+        </div>
+        <div class="threshold-row">
+            <label>🧩 Current slice (analogue value)</label>
+            <input type="number" id="currentAnalog" step="0.1" value="50" readonly>
         </div>
     </div>
+
+    <div class="result">
+        <div class="ternary" id="ternaryDisplay">T</div>
+        <div class="philosophy" id="philosophyText">
+            The analogue stream is continuous. The gap defines the T‑zone — the transition that makes the quanta perceivable.
+        </div>
+    </div>
+
+    <button id="randomButton">🌀 Simulate physical input (random resonance)</button>
+    <button id="resetButton">⟳ Reset to sine wave</button>
 </div>
 
 <script>
-    // --- IndexedDB setup ---
-    const DB_NAME = 'JustLandAI';
-    const STORE_NAME = 'domainData';
-    let db = null;
-
-    function openDB() {
-        return new Promise((resolve, reject) => {
-            const request = indexedDB.open(DB_NAME, 1);
-            request.onupgradeneeded = (e) => {
-                const db = e.target.result;
-                if (!db.objectStoreNames.contains(STORE_NAME)) {
-                    db.createObjectStore(STORE_NAME, { keyPath: 'domain' });
-                }
-            };
-            request.onsuccess = (e) => {
-                db = e.target.result;
-                resolve(db);
-            };
-            request.onerror = (e) => reject(e);
-        });
+    // --- analogue stream simulation (continuous sine wave + optional random walk)
+    let phase = 0;
+    let manualValue = 50;  // 0-100, set by random button or by default sine
+    let useSine = true;
+    let gapPercent = 40;    // T‑zone width (half on each side of 50)
+    let lowThreshold = 30;
+    let highThreshold = 70;
+    
+    // DOM elements
+    const gapSlider = document.getElementById('gapSlider');
+    const gapValueSpan = document.getElementById('gapValue');
+    const lowThSpan = document.getElementById('lowTh');
+    const highThSpan = document.getElementById('highTh');
+    const currentAnalogInput = document.getElementById('currentAnalog');
+    const ternaryDisplay = document.getElementById('ternaryDisplay');
+    const philosophyTextDiv = document.getElementById('philosophyText');
+    const canvas = document.getElementById('waveCanvas');
+    const ctx = canvas.getContext('2d');
+    const tileSignText = document.getElementById('domainName');
+    
+    // update thresholds based on gap
+    function updateThresholds() {
+        // gapPercent = width of T zone (centered at 50). Example: gap=40 => low=30, high=70
+        let half = gapPercent / 2;
+        let low = 50 - half;
+        let high = 50 + half;
+        if (low < 0) low = 0;
+        if (high > 100) high = 100;
+        lowThreshold = low;
+        highThreshold = high;
+        lowThSpan.value = lowThreshold.toFixed(1);
+        highThSpan.value = highThreshold.toFixed(1);
+        gapValueSpan.innerText = gapPercent + '%';
     }
-
-    async function saveDomainData(domain, data) {
-        if (!db) await openDB();
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
-        store.put({ domain, data });
-        return new Promise((resolve) => {
-            tx.oncomplete = () => resolve(true);
-        });
-    }
-
-    async function loadDomainData(domain) {
-        if (!db) await openDB();
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const store = tx.objectStore(STORE_NAME);
-        return new Promise((resolve) => {
-            const getRequest = store.get(domain);
-            getRequest.onsuccess = () => resolve(getRequest.result ? getRequest.result.data : null);
-        });
-    }
-
-    // --- Domain definitions (fields, default values, background class) ---
-    const domains = {
-        vtool: {  // note: id "vtol" used in select
-            name: 'VTOL / AI Factors',
-            bgClass: 'domain-vtol',
-            fields: [
-                { type: 'dropdown', label: 'Critical VTOL factor affecting AI', options: ['Wind shear', 'Turbulence', 'GPS accuracy', 'Battery state of charge', 'Air density', 'Payload weight', 'Temperature altitude'], default: 'Turbulence', key: 'vtol_factor' },
-                { type: 'text', label: 'Suggestions for improvement', key: 'improvement', default: '' },
-                { type: 'textarea', label: 'Additional notes / flight log', key: 'notes', default: '' }
-            ]
-        },
-        ai: {
-            name: 'General AI Factors',
-            bgClass: 'domain-ai',
-            fields: [
-                { type: 'dropdown', label: 'AI performance factor', options: ['Training data bias', 'Model drift', 'Inference latency', 'Energy consumption', 'Memory bandwidth'], default: 'Model drift', key: 'ai_factor' },
-                { type: 'text', label: 'Mitigation or improvement strategy', key: 'mitigation', default: '' },
-                { type: 'textarea', label: 'Long‑term observation', key: 'longterm', default: '' }
-            ]
-        },
-        economy: {
-            name: 'Economy & News Brief',
-            bgClass: 'domain-economy',
-            fields: [
-                { type: 'text', label: 'News brief (financial event)', key: 'newsBrief', default: '' },
-                { type: 'text', label: 'Affected region (physical/economical)', key: 'region', default: '' },
-                { type: 'number', label: 'Time passed (days)', key: 'timePassed', default: 0 },
-                { type: 'text', label: 'Estimated end time (date or days)', key: 'endTime', default: '' },
-                { type: 'textarea', label: 'Detailed impact analysis', key: 'impactDetail', default: '' }
-            ]
-        },
-        relationship: {
-            name: 'Relationship Dynamics',
-            bgClass: 'domain-relationship',
-            fields: [
-                { type: 'range', label: 'Emotional closeness (0 distant – 100 close)', key: 'closeness', default: 50, min: 0, max: 100 },
-                { type: 'range', label: 'Conflict level (0 peaceful – 100 stormy)', key: 'conflict', default: 20, min: 0, max: 100 },
-                { type: 'number', label: 'Time since last meaningful contact (days)', key: 'lastContact', default: 1 },
-                { type: 'dropdown', label: 'Partner’s current mood (estimated)', options: ['Happy', 'Neutral', 'Stressed', 'Distant', 'Affectionate'], default: 'Neutral', key: 'mood' },
-                { type: 'textarea', label: 'Notes / observations', key: 'notes', default: '' }
-            ]
-        },
-        composition: {
-            name: 'Solar Panel Composition',
-            bgClass: 'domain-composition',
-            fields: [
-                { type: 'dropdown', label: 'Suggested material (inbuilt database)', options: ['Monocrystalline silicon', 'Polycrystalline silicon', 'Thin‑film (CIGS)', 'Perovskite', 'Graphene‑enhanced', 'Organic photovoltaic'], default: 'Monocrystalline silicon', key: 'material' },
-                { type: 'text', label: 'Efficiency (%)', key: 'efficiency', default: '22' },
-                { type: 'text', label: 'Manufacturer / source', key: 'source', default: '' },
-                { type: 'textarea', label: 'Notes / experimental data', key: 'notes', default: '' }
-            ]
-        }
-    };
-
-    // helper to render fields based on domain
-    let currentDomain = 'vtol';
-    let currentData = {};
-
-    function renderFields(domainId) {
-        const domain = domains[domainId];
-        if (!domain) return;
-        // change card background class
-        const card = document.getElementById('card');
-        card.className = 'card ' + domain.bgClass;
-        
-        const container = document.getElementById('dynamicFields');
-        container.innerHTML = '';
-        // build fields
-        domain.fields.forEach(field => {
-            const group = document.createElement('div');
-            group.className = 'field-group';
-            const label = document.createElement('label');
-            label.innerText = field.label;
-            group.appendChild(label);
-            let input;
-            const savedValue = currentData[field.key] !== undefined ? currentData[field.key] : field.default;
-            if (field.type === 'dropdown') {
-                input = document.createElement('select');
-                field.options.forEach(opt => {
-                    const option = document.createElement('option');
-                    option.value = opt;
-                    option.innerText = opt;
-                    if (opt === savedValue) option.selected = true;
-                    input.appendChild(option);
-                });
-            } else if (field.type === 'range') {
-                input = document.createElement('input');
-                input.type = 'range';
-                input.min = field.min || 0;
-                input.max = field.max || 100;
-                input.value = savedValue;
-                const span = document.createElement('span');
-                span.style.display = 'block';
-                span.style.fontSize = '0.8rem';
-                span.style.marginTop = '4px';
-                span.innerText = `Value: ${savedValue}`;
-                input.addEventListener('input', (e) => {
-                    span.innerText = `Value: ${e.target.value}`;
-                });
-                group.appendChild(input);
-                group.appendChild(span);
-                input.dataset.span = span;
-            } else if (field.type === 'number') {
-                input = document.createElement('input');
-                input.type = 'number';
-                input.step = 'any';
-                input.value = savedValue;
-            } else if (field.type === 'textarea') {
-                input = document.createElement('textarea');
-                input.value = savedValue;
-            } else {
-                input = document.createElement('input');
-                input.type = 'text';
-                input.value = savedValue;
-            }
-            if (field.type !== 'range') {
-                input.classList.add('field-input');
-                group.appendChild(input);
-            }
-            // store reference
-            input.dataset.key = field.key;
-            container.appendChild(group);
-        });
-        // add event listeners to update currentData on change (real-time)
-        document.querySelectorAll('.field-input, select, input[type="range"]').forEach(el => {
-            el.addEventListener('input', (e) => {
-                const key = el.dataset.key;
-                if (key) {
-                    currentData[key] = el.value;
-                }
-            });
-            // also for select
-            if (el.tagName === 'SELECT') {
-                el.dataset.key = el.closest('.field-group')?.querySelector('label')?.innerText ? domains[domainId].fields.find(f => f.label === el.closest('.field-group').querySelector('label').innerText)?.key : null;
-                if (!el.dataset.key) {
-                    // fallback: find key by matching dropdown
-                    const fieldDef = domains[domainId].fields.find(f => f.type === 'dropdown' && f.label === el.closest('.field-group').querySelector('label').innerText);
-                    if (fieldDef) el.dataset.key = fieldDef.key;
-                }
-                el.addEventListener('change', (e) => {
-                    if (el.dataset.key) currentData[el.dataset.key] = el.value;
-                });
-            }
-        });
-        // also handle range separately: already set value.
-        // after render, populate currentData from inputs (ensure sync)
-        const allInputs = document.querySelectorAll('.field-input, select, input[type="range"]');
-        allInputs.forEach(inp => {
-            if (inp.dataset.key) currentData[inp.dataset.key] = inp.value;
-        });
-    }
-
-    async function loadDomain(domainId) {
-        currentDomain = domainId;
-        const saved = await loadDomainData(domainId);
-        if (saved) {
-            currentData = saved;
-        } else {
-            // set default values from domain definition
-            const domain = domains[domainId];
-            currentData = {};
-            domain.fields.forEach(f => {
-                currentData[f.key] = f.default !== undefined ? f.default : (f.type === 'dropdown' ? f.options[0] : '');
-            });
-        }
-        renderFields(domainId);
-    }
-
-    async function saveCurrent() {
-        // gather latest values from inputs
-        const domain = domains[currentDomain];
-        if (!domain) return;
-        const inputs = document.querySelectorAll('.field-input, select, input[type="range"]');
-        inputs.forEach(inp => {
-            if (inp.dataset.key) {
-                currentData[inp.dataset.key] = inp.value;
-            }
-        });
-        await saveDomainData(currentDomain, currentData);
-        const statusDiv = document.getElementById('saveStatus');
-        statusDiv.innerText = '✅ Saved to database';
-        setTimeout(() => { statusDiv.innerText = 'Ready'; }, 1500);
-    }
-
-    // initialisation
-    window.addEventListener('DOMContentLoaded', async () => {
-        await openDB();
-        const select = document.getElementById('domainSelect');
-        select.addEventListener('change', async (e) => {
-            await loadDomain(e.target.value);
-        });
-        document.getElementById('saveBtn').addEventListener('click', saveCurrent);
-        await loadDomain('vtol');
+    
+    gapSlider.addEventListener('input', (e) => {
+        gapPercent = parseFloat(e.target.value);
+        updateThresholds();
+        updateTernaryFromAnalog();
     });
+    
+    // get current analogue value (0-100)
+    function getAnalogValue() {
+        if (useSine) {
+            // generate sine wave: range 0-100
+            let t = performance.now() / 1000;
+            phase = t * 0.8; // speed
+            let sine = (Math.sin(phase) + 1) / 2; // 0..1
+            return sine * 100;
+        } else {
+            return manualValue;
+        }
+    }
+    
+    // evaluate ternary state
+    function evaluateTernary(val, low, high) {
+        if (val <= low) return '0';
+        if (val >= high) return '1';
+        return 'T';
+    }
+    
+    function updateTernaryFromAnalog() {
+        let analog = getAnalogValue();
+        currentAnalogInput.value = analog.toFixed(1);
+        let state = evaluateTernary(analog, lowThreshold, highThreshold);
+        ternaryDisplay.innerText = state;
+        // change color class
+        ternaryDisplay.className = 'ternary ';
+        if (state === '0') ternaryDisplay.classList.add('state0');
+        else if (state === 'T') ternaryDisplay.classList.add('stateT');
+        else ternaryDisplay.classList.add('state1');
+        
+        // update philosophy text dynamically
+        if (state === '0') {
+            philosophyTextDiv.innerHTML = `The analogue value (${analog.toFixed(1)}) is below the low threshold. It has become a quantised "0". The transition gap (T‑zone) is from ${lowThreshold.toFixed(1)} to ${highThreshold.toFixed(1)}.`;
+        } else if (state === '1') {
+            philosophyTextDiv.innerHTML = `The analogue value (${analog.toFixed(1)}) is above the high threshold. It has become a quantised "1". The gap defines the zone of becoming.`;
+        } else {
+            philosophyTextDiv.innerHTML = `The analogue value (${analog.toFixed(1)}) lies inside the T‑zone (${lowThreshold.toFixed(1)}–${highThreshold.toFixed(1)}). This is the transition — the bridge between quanta. The gap width (${gapPercent}%) determines how much of the continuum is perceived as flux.`;
+        }
+    }
+    
+    // draw waveform (shows the continuous analogue stream)
+    let animationId;
+    function drawWaveform() {
+        if (!canvas || !ctx) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        ctx.beginPath();
+        ctx.strokeStyle = '#88aaff';
+        ctx.lineWidth = 2;
+        const points = 200;
+        for (let i = 0; i <= points; i++) {
+            let t = i / points;
+            let time = performance.now() / 1000 + t * 2;
+            let val;
+            if (useSine) {
+                let sine = (Math.sin(time * 0.8) + 1) / 2;
+                val = sine * 100;
+            } else {
+                // random walk – not updated here for smoothness; keep last manualValue? Instead, just draw a line based on manualValue
+                val = manualValue;
+            }
+            let x = (i / points) * w;
+            let y = h - (val / 100) * h;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        // draw threshold lines (horizontal)
+        ctx.beginPath();
+        let yLow = h - (lowThreshold / 100) * h;
+        let yHigh = h - (highThreshold / 100) * h;
+        ctx.strokeStyle = '#f1c40f';
+        ctx.setLineDash([5, 5]);
+        ctx.moveTo(0, yLow);
+        ctx.lineTo(w, yLow);
+        ctx.stroke();
+        ctx.moveTo(0, yHigh);
+        ctx.lineTo(w, yHigh);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        requestAnimationFrame(drawWaveform);
+    }
+    
+    // periodic update of ternary logic (every frame)
+    function animateLogic() {
+        updateTernaryFromAnalog();
+        requestAnimationFrame(animateLogic);
+    }
+    
+    // Random physical input simulation
+    document.getElementById('randomButton').addEventListener('click', () => {
+        useSine = false;
+        let randomVal = Math.random() * 100;
+        manualValue = randomVal;
+        updateTernaryFromAnalog();
+        // also update the visual waveform: we need to force redraw but the draw function uses manualValue
+        // it's fine.
+        tileSignText.innerText = '⚡ RANDOM RESONANCE INPUT';
+        setTimeout(() => {
+            if (useSine === false) tileSignText.innerText = 'MANUAL INPUT MODE';
+        }, 1500);
+    });
+    
+    document.getElementById('resetButton').addEventListener('click', () => {
+        useSine = true;
+        manualValue = 50;
+        tileSignText.innerText = '🌀 CONTINUOUS SINE WAVE';
+        updateTernaryFromAnalog();
+    });
+    
+    // initialise
+    updateThresholds();
+    drawWaveform();
+    animateLogic();
+    // also redraw waveform continuously as part of logic loop? The drawWaveform requestAnimationFrame already runs.
+    // start both loops
+    function start() {
+        drawWaveform();
+        animateLogic();
+    }
+    start();
 </script>
 </body>
 </html>

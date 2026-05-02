@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Just Land AI – Domain Dashboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', monospace;
+        }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            transition: background 0.3s ease;
+            background: #0b1120;
+        }
+        /* container */
+        .app {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px 16px 40px;
+        }
+        /* domain card */
+        .card {
+            background: rgba(10, 15, 30, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 48px;
+            padding: 20px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.5);
+            transition: all 0.2s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        /* domain header */
+        .domain-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        select {
+            background: #1e2a3a;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: bold;
+            width: 60%;
+        }
+        button {
+            background: #3b5f9e;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 30px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:active { transform: scale(0.97); }
+        .field-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-size: 0.8rem;
+            color: #aac9ff;
+            margin-bottom: 6px;
+        }
+        input, textarea, select {
+            width: 100%;
+            background: #010a1a;
+            border: 1px solid #2f4172;
+            color: #ffdd99;
+            border-radius: 24px;
+            padding: 12px 16px;
+            font-size: 0.9rem;
+            font-family: monospace;
+        }
+        textarea { min-height: 80px; }
+        .save-status {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 0.7rem;
+            color: #88aaff;
+        }
+        .ternary-mini {
+            margin-top: 20px;
+            background: #00000044;
+            border-radius: 28px;
+            padding: 12px;
+            text-align: center;
+            font-size: 0.75rem;
+        }
+        /* Domain-specific backgrounds (card background changes) */
+        .domain-vtol { background: linear-gradient(145deg, #0a2a3a, #041a2a); border-left: 5px solid #1e88e5; }
+        .domain-ai { background: linear-gradient(145deg, #2a1a3a, #1a0a2a); border-left: 5px solid #ab47bc; }
+        .domain-economy { background: linear-gradient(145deg, #1a3a2a, #0a2a1a); border-left: 5px solid #66bb6a; }
+        .domain-relationship { background: linear-gradient(145deg, #3a1a2a, #2a0a1a); border-left: 5px solid #ec407a; }
+        .domain-composition { background: linear-gradient(145deg, #3a2a1a, #2a1a0a); border-left: 5px solid #ffa726; }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="card" id="card">
+        <div class="domain-header">
+            <select id="domainSelect">
+                <option value="vtol">🚁 VTOL / AI Factors</option>
+                <option value="ai">🤖 General AI Factors</option>
+                <option value="economy">📊 Economy & News Brief</option>
+                <option value="relationship">💕 Relationship Dynamics</option>
+                <option value="composition">☀️ Solar Panel Composition</option>
+            </select>
+            <button id="saveBtn">💾 Save Domain Data</button>
+        </div>
+        <div id="dynamicFields"></div>
+        <div class="save-status" id="saveStatus">Ready</div>
+        <div class="ternary-mini">
+            ⚛️ Ternary Engine active • continuous logic • bias = T‑zone
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- IndexedDB setup ---
+    const DB_NAME = 'JustLandAI';
+    const STORE_NAME = 'domainData';
+    let db = null;
+
+    function openDB() {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open(DB_NAME, 1);
+            request.onupgradeneeded = (e) => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains(STORE_NAME)) {
+                    db.createObjectStore(STORE_NAME, { keyPath: 'domain' });
+                }
+            };
+            request.onsuccess = (e) => {
+                db = e.target.result;
+                resolve(db);
+            };
+            request.onerror = (e) => reject(e);
+        });
+    }
+
+    async function saveDomainData(domain, data) {
+        if (!db) await openDB();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        store.put({ domain, data });
+        return new Promise((resolve) => {
+            tx.oncomplete = () => resolve(true);
+        });
+    }
+
+    async function loadDomainData(domain) {
+        if (!db) await openDB();
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        return new Promise((resolve) => {
+            const getRequest = store.get(domain);
+            getRequest.onsuccess = () => resolve(getRequest.result ? getRequest.result.data : null);
+        });
+    }
+
+    // --- Domain definitions (fields, default values, background class) ---
+    const domains = {
+        vtool: {  // note: id "vtol" used in select
+            name: 'VTOL / AI Factors',
+            bgClass: 'domain-vtol',
+            fields: [
+                { type: 'dropdown', label: 'Critical VTOL factor affecting AI', options: ['Wind shear', 'Turbulence', 'GPS accuracy', 'Battery state of charge', 'Air density', 'Payload weight', 'Temperature altitude'], default: 'Turbulence', key: 'vtol_factor' },
+                { type: 'text', label: 'Suggestions for improvement', key: 'improvement', default: '' },
+                { type: 'textarea', label: 'Additional notes / flight log', key: 'notes', default: '' }
+            ]
+        },
+        ai: {
+            name: 'General AI Factors',
+            bgClass: 'domain-ai',
+            fields: [
+                { type: 'dropdown', label: 'AI performance factor', options: ['Training data bias', 'Model drift', 'Inference latency', 'Energy consumption', 'Memory bandwidth'], default: 'Model drift', key: 'ai_factor' },
+                { type: 'text', label: 'Mitigation or improvement strategy', key: 'mitigation', default: '' },
+                { type: 'textarea', label: 'Long‑term observation', key: 'longterm', default: '' }
+            ]
+        },
+        economy: {
+            name: 'Economy & News Brief',
+            bgClass: 'domain-economy',
+            fields: [
+                { type: 'text', label: 'News brief (financial event)', key: 'newsBrief', default: '' },
+                { type: 'text', label: 'Affected region (physical/economical)', key: 'region', default: '' },
+                { type: 'number', label: 'Time passed (days)', key: 'timePassed', default: 0 },
+                { type: 'text', label: 'Estimated end time (date or days)', key: 'endTime', default: '' },
+                { type: 'textarea', label: 'Detailed impact analysis', key: 'impactDetail', default: '' }
+            ]
+        },
+        relationship: {
+            name: 'Relationship Dynamics',
+            bgClass: 'domain-relationship',
+            fields: [
+                { type: 'range', label: 'Emotional closeness (0 distant – 100 close)', key: 'closeness', default: 50, min: 0, max: 100 },
+                { type: 'range', label: 'Conflict level (0 peaceful – 100 stormy)', key: 'conflict', default: 20, min: 0, max: 100 },
+                { type: 'number', label: 'Time since last meaningful contact (days)', key: 'lastContact', default: 1 },
+                { type: 'dropdown', label: 'Partner’s current mood (estimated)', options: ['Happy', 'Neutral', 'Stressed', 'Distant', 'Affectionate'], default: 'Neutral', key: 'mood' },
+                { type: 'textarea', label: 'Notes / observations', key: 'notes', default: '' }
+            ]
+        },
+        composition: {
+            name: 'Solar Panel Composition',
+            bgClass: 'domain-composition',
+            fields: [
+                { type: 'dropdown', label: 'Suggested material (inbuilt database)', options: ['Monocrystalline silicon', 'Polycrystalline silicon', 'Thin‑film (CIGS)', 'Perovskite', 'Graphene‑enhanced', 'Organic photovoltaic'], default: 'Monocrystalline silicon', key: 'material' },
+                { type: 'text', label: 'Efficiency (%)', key: 'efficiency', default: '22' },
+                { type: 'text', label: 'Manufacturer / source', key: 'source', default: '' },
+                { type: 'textarea', label: 'Notes / experimental data', key: 'notes', default: '' }
+            ]
+        }
+    };
+
+    // helper to render fields based on domain
+    let currentDomain = 'vtol';
+    let currentData = {};
+
+    function renderFields(domainId) {
+        const domain = domains[domainId];
+        if (!domain) return;
+        // change card background class
+        const card = document.getElementById('card');
+        card.className = 'card ' + domain.bgClass;
+        
+        const container = document.getElementById('dynamicFields');
+        container.innerHTML = '';
+        // build fields
+        domain.fields.forEach(field => {
+            const group = document.createElement('div');
+            group.className = 'field-group';
+            const label = document.createElement('label');
+            label.innerText = field.label;
+            group.appendChild(label);
+            let input;
+            const savedValue = currentData[field.key] !== undefined ? currentData[field.key] : field.default;
+            if (field.type === 'dropdown') {
+                input = document.createElement('select');
+                field.options.forEach(opt => {
+                    const option = document.createElement('option');
+                    option.value = opt;
+                    option.innerText = opt;
+                    if (opt === savedValue) option.selected = true;
+                    input.appendChild(option);
+                });
+            } else if (field.type === 'range') {
+                input = document.createElement('input');
+                input.type = 'range';
+                input.min = field.min || 0;
+                input.max = field.max || 100;
+                input.value = savedValue;
+                const span = document.createElement('span');
+                span.style.display = 'block';
+                span.style.fontSize = '0.8rem';
+                span.style.marginTop = '4px';
+                span.innerText = `Value: ${savedValue}`;
+                input.addEventListener('input', (e) => {
+                    span.innerText = `Value: ${e.target.value}`;
+                });
+                group.appendChild(input);
+                group.appendChild(span);
+                input.dataset.span = span;
+            } else if (field.type === 'number') {
+                input = document.createElement('input');
+                input.type = 'number';
+                input.step = 'any';
+                input.value = savedValue;
+            } else if (field.type === 'textarea') {
+                input = document.createElement('textarea');
+                input.value = savedValue;
+            } else {
+                input = document.createElement('input');
+                input.type = 'text';
+                input.value = savedValue;
+            }
+            if (field.type !== 'range') {
+                input.classList.add('field-input');
+                group.appendChild(input);
+            }
+            // store reference
+            input.dataset.key = field.key;
+            container.appendChild(group);
+        });
+        // add event listeners to update currentData on change (real-time)
+        document.querySelectorAll('.field-input, select, input[type="range"]').forEach(el => {
+            el.addEventListener('input', (e) => {
+                const key = el.dataset.key;
+                if (key) {
+                    currentData[key] = el.value;
+                }
+            });
+            // also for select
+            if (el.tagName === 'SELECT') {
+                el.dataset.key = el.closest('.field-group')?.querySelector('label')?.innerText ? domains[domainId].fields.find(f => f.label === el.closest('.field-group').querySelector('label').innerText)?.key : null;
+                if (!el.dataset.key) {
+                    // fallback: find key by matching dropdown
+                    const fieldDef = domains[domainId].fields.find(f => f.type === 'dropdown' && f.label === el.closest('.field-group').querySelector('label').innerText);
+                    if (fieldDef) el.dataset.key = fieldDef.key;
+                }
+                el.addEventListener('change', (e) => {
+                    if (el.dataset.key) currentData[el.dataset.key] = el.value;
+                });
+            }
+        });
+        // also handle range separately: already set value.
+        // after render, populate currentData from inputs (ensure sync)
+        const allInputs = document.querySelectorAll('.field-input, select, input[type="range"]');
+        allInputs.forEach(inp => {
+            if (inp.dataset.key) currentData[inp.dataset.key] = inp.value;
+        });
+    }
+
+    async function loadDomain(domainId) {
+        currentDomain = domainId;
+        const saved = await loadDomainData(domainId);
+        if (saved) {
+            currentData = saved;
+        } else {
+            // set default values from domain definition
+            const domain = domains[domainId];
+            currentData = {};
+            domain.fields.forEach(f => {
+                currentData[f.key] = f.default !== undefined ? f.default : (f.type === 'dropdown' ? f.options[0] : '');
+            });
+        }
+        renderFields(domainId);
+    }
+
+    async function saveCurrent() {
+        // gather latest values from inputs
+        const domain = domains[currentDomain];
+        if (!domain) return;
+        const inputs = document.querySelectorAll('.field-input, select, input[type="range"]');
+        inputs.forEach(inp => {
+            if (inp.dataset.key) {
+                currentData[inp.dataset.key] = inp.value;
+            }
+        });
+        await saveDomainData(currentDomain, currentData);
+        const statusDiv = document.getElementById('saveStatus');
+        statusDiv.innerText = '✅ Saved to database';
+        setTimeout(() => { statusDiv.innerText = 'Ready'; }, 1500);
+    }
+
+    // initialisation
+    window.addEventListener('DOMContentLoaded', async () => {
+        await openDB();
+        const select = document.getElementById('domainSelect');
+        select.addEventListener('change', async (e) => {
+            await loadDomain(e.target.value);
+        });
+        document.getElementById('saveBtn').addEventListener('click', saveCurrent);
+        await loadDomain('vtol');
+    });
+</script>
+</body>
+</html>
